@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/meishah/shuttlegate/main/a-shuttlegate-icon.png" alt="ShuttleGate app icon" width="160" />
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/meishah/shuttlegate/main/a-shuttlegate-icon.png"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/meishah/shuttlegate/main/shuttlegate-wordmark-dark.png"><img src="https://raw.githubusercontent.com/meishah/shuttlegate/main/shuttlegate-wordmark-dark.png" alt="ShuttleGate" width="160"></picture>
 </p>
 
 # ShuttleGate
@@ -33,20 +33,9 @@ Download APKs from [GitHub Releases](https://github.com/meishah/shuttlegate/rele
 ## Screenshots
 
 <p align="center">
-  <img src="Screenshots/shuttle-home.jpg" alt="ShuttleGate home screen" width="31%" />
-  <img src="Screenshots/shuttle-settings.jpg" alt="ShuttleGate settings screen" width="31%" />
-  <img src="Screenshots/shuttle-about.jpg" alt="ShuttleGate about screen" width="31%" />
-</p>
-<p align="center">
-  <sub>Home</sub>&nbsp;&nbsp;&nbsp;<sub>Settings</sub>&nbsp;&nbsp;&nbsp;<sub>About</sub>
-</p>
-
-### Onyx
-
-<p align="center">
-  <img src="Screenshots/onyx-home.jpg" alt="Onyx home screen" width="31%" />
-  <img src="Screenshots/onyx-settings.jpg" alt="Onyx settings screen" width="31%" />
-  <img src="Screenshots/onyx-about.jpg" alt="Onyx about screen" width="31%" />
+  <img src="Screenshots/screenshot-1.png" alt="ShuttleGate home screen" width="31%" />
+  <img src="Screenshots/screenshot-2.png" alt="ShuttleGate settings screen" width="31%" />
+  <img src="Screenshots/screenshot-3.png" alt="ShuttleGate about screen" width="31%" />
 </p>
 <p align="center">
   <sub>Home</sub>&nbsp;&nbsp;&nbsp;<sub>Settings</sub>&nbsp;&nbsp;&nbsp;<sub>About</sub>
