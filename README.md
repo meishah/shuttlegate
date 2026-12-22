@@ -33,9 +33,9 @@ Download APKs from [GitHub Releases](https://github.com/meishah/shuttlegate/rele
 ## Screenshots
 
 <p align="center">
-  <img src="Screenshots/screenshot-1.png" alt="ShuttleGate home screen" width="31%" />
-  <img src="Screenshots/screenshot-2.png" alt="ShuttleGate settings screen" width="31%" />
-  <img src="Screenshots/screenshot-3.png" alt="ShuttleGate about screen" width="31%" />
+  <img src="Screenshots/127807_17_skfk.jpg" alt="ShuttleGate home screen" width="31%" />
+  <img src="Screenshots/127810_18_py12.jpg" alt="ShuttleGate settings screen" width="31%" />
+  <img src="Screenshots/127813_19_4cg6.jpg" alt="ShuttleGate about screen" width="31%" />
 </p>
 <p align="center">
   <sub>Home</sub>&nbsp;&nbsp;&nbsp;<sub>Settings</sub>&nbsp;&nbsp;&nbsp;<sub>About</sub>
