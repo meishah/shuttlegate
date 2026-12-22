@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - ".github/workflows/build-apks.yml"
-      - "z-shuttlegate-code.zip"
+      - "shuttlegate-code.zip"
     tags:
       - "*"
 
@@ -22,7 +22,7 @@ jobs:
       - name: Extract uploaded source archive
         run: |
           mkdir source
-          unzip -q z-shuttlegate-code.zip -d source
+          unzip -q shuttlegate-code.zip -d source
           test -f source/gradlew
           test -f source/settings.gradle.kts
           chmod +x source/gradlew
