@@ -49,14 +49,6 @@ Download APKs from [GitHub Releases](https://github.com/meishah/shuttlegate/rele
 3. Tap the **⋮** menu beside a configuration to pin, share, edit, rename, move it to a group, ping it, view its log, or delete it.
 4. Long-press a group chip to reorder, rename or delete the group.
 
-### IKEv2 (Android 11+)
-
-IKEv2 is available on Android 11 and later. To set up an IKEv2 connection, enter the server details provided by your VPN provider.
-
-- If your provider requires a **server identity**, enter it exactly as provided — many providers require this for identity verification, and the connection will fail without it.
-- If your provider gives you a **CA certificate**, add it to the IKEv2 configuration: either paste the certificate text or select the certificate file.
-- If the connection fails, first check that the server identity and CA certificate (when your provider requires them) are set correctly.
-
 ## Build from source
 
 ```bash
