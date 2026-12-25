@@ -48,9 +48,9 @@ jobs:
         run: |
           test -n "$KEYSTORE_BASE64" || { echo "Missing GitHub Secret: KEYSTORE_BASE64"; exit 1; }
           mkdir -p "$RUNNER_TEMP/shuttle-signing"
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/shuttle-signing/shuttle-release.jks"
-          test -s "$RUNNER_TEMP/shuttle-signing/shuttle-release.jks"
-          echo "KEY_STORE_PATH=$RUNNER_TEMP/shuttle-signing/shuttle-release.jks" >> "$GITHUB_ENV"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/shuttle-signing/shuttlegate-release.p12"
+          test -s "$RUNNER_TEMP/shuttle-signing/shuttlegate-release.p12"
+          echo "KEY_STORE_PATH=$RUNNER_TEMP/shuttle-signing/shuttlegate-release.p12" >> "$GITHUB_ENV"
 
       - name: Set Android version from release tag
         if: startsWith(github.ref, 'refs/tags/')
@@ -64,14 +64,13 @@ jobs:
 
           tag = os.environ['RELEASE_TAG']
           version = tag[1:] if tag.startswith('v') else tag
-          core, _, pre = version.partition("-")
-          parts = core.split(".")
+          parts = version.split('.')
           if len(parts) != 3 or not all(part.isdigit() for part in parts):
               raise SystemExit('Use a release tag like v1.0.1 or 1.0.1')
           major, minor, patch = map(int, parts)
-          if minor > 99 or patch > 99:
-              raise SystemExit('MINOR and PATCH must each be 99 or lower')
-          version_code = major * 1000000 + minor * 10000 + patch * 100 + (int(pre.rsplit(".", 1)[-1]) if pre else 90)
+          if minor > 999 or patch > 999:
+              raise SystemExit('MINOR and PATCH must each be 999 or lower')
+          version_code = major * 1000000 + minor * 1000 + patch
           if version_code < 50813 or version_code > 2100000000:
               raise SystemExit(f'Computed Android versionCode is out of range: {version_code}')
 
@@ -145,6 +144,8 @@ jobs:
           cert_universal=$(cert_digest "$UNIVERSAL" | tail -n 1)
           test "$cert_arm64" = "$cert_armv7" || { echo "Signing certificate mismatch: ARM64 vs ARMv7"; exit 1; }
           test "$cert_arm64" = "$cert_universal" || { echo "Signing certificate mismatch: ARM64 vs Universal"; exit 1; }
+          expected_cert="dbe5c0bb8fad924aa55b8bb31f09f205cff7476b167674957c5b84510b910395"
+          test "$cert_arm64" = "$expected_cert" || { echo "Unexpected signing certificate SHA-256: $cert_arm64"; exit 1; }
           echo "All APKs are signed and use the same certificate SHA-256: $cert_arm64"
 
           check_abis() {
