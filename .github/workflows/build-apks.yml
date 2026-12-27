@@ -68,9 +68,12 @@ jobs:
           if len(parts) != 3 or not all(part.isdigit() for part in parts):
               raise SystemExit('Use a release tag like v1.0.1 or 1.0.1')
           major, minor, patch = map(int, parts)
-          if minor > 999 or patch > 999:
-              raise SystemExit('MINOR and PATCH must each be 999 or lower')
-          version_code = major * 1000000 + minor * 1000 + patch
+          if minor > 99 or patch > 999:
+              raise SystemExit('MINOR must be 99 or lower and PATCH must be 999 or lower')
+          # 2.2.0 shipped as 2002000 while Mei's 2.1.2 test build was
+          # 2120010. The 2000000 base plus major*100000 keeps every
+          # later release above both and monotonic within the bounds.
+          version_code = 2000000 + major * 100000 + minor * 1000 + patch
           if version_code < 50813 or version_code > 2100000000:
               raise SystemExit(f'Computed Android versionCode is out of range: {version_code}')
 
