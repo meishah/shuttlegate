@@ -1,0 +1,30 @@
+name: Import source zip
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download zip from draft release and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset_id=$(gh api "repos/${{ github.repository }}/releases" --paginate --jq '[.[] | select(.draft)][0].assets[] | select(.name=="shuttlegate-code.zip") | .id')
+          test -n "$asset_id"
+          gh api -H "Accept: application/octet-stream" "repos/${{ github.repository }}/releases/assets/$asset_id" > shuttlegate-code.zip
+          ls -l shuttlegate-code.zip
+          unzip -tq shuttlegate-code.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shuttlegate-code.zip
+          git commit -m "Update source for v3.0.0-beta.2"
+          git push origin main
