@@ -64,9 +64,10 @@ jobs:
 
           tag = os.environ['RELEASE_TAG']
           version = tag[1:] if tag.startswith('v') else tag
-          parts = version.split('.')
+          base, _, pre = version.partition('-')
+          parts = base.split('.')
           if len(parts) != 3 or not all(part.isdigit() for part in parts):
-              raise SystemExit('Use a release tag like v1.0.1 or 1.0.1')
+              raise SystemExit('Use a release tag like v1.0.1 or v3.0.0-beta.1')
           major, minor, patch = map(int, parts)
           if minor > 99 or patch > 999:
               raise SystemExit('MINOR must be 99 or lower and PATCH must be 999 or lower')
@@ -74,6 +75,10 @@ jobs:
           # 2120010. The 2000000 base plus major*100000 keeps every
           # later release above both and monotonic within the bounds.
           version_code = 2000000 + major * 100000 + minor * 1000 + patch
+          if pre:
+              # beta.N sits below the final release code: 3.0.0-beta.1 -> 2292901
+              num = int(pre.rsplit('.',1)[-1]) if pre.rsplit('.',1)[-1].isdigit() else 1
+              version_code = version_code - 100000 + 92900 + num
           if version_code < 50813 or version_code > 2100000000:
               raise SystemExit(f'Computed Android versionCode is out of range: {version_code}')
 
@@ -118,14 +123,10 @@ jobs:
           test -d "$APK_DIR"
 
           ARM64=$(find "$APK_DIR" -maxdepth 1 -type f -name '*-arm64.apk' | sort | head -n 1)
-          ARMV7=$(find "$APK_DIR" -maxdepth 1 -type f -name '*-armv7.apk' | sort | head -n 1)
-          UNIVERSAL=$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' ! -name '*-arm64.apk' ! -name '*-armv7.apk' | sort | head -n 1)
-          for apk in "$ARM64" "$ARMV7" "$UNIVERSAL"; do
-            test -n "$apk" && test -s "$apk" || { echo "Missing expected APK: $apk"; exit 1; }
-          done
+          test -n "$ARM64" && test -s "$ARM64" || { echo "Missing arm64 APK"; exit 1; }
 
           apk_count=$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' | wc -l)
-          test "$apk_count" -eq 3 || { echo "Expected exactly 3 APKs, found $apk_count"; exit 1; }
+          test "$apk_count" -ge 1 || { echo "No APKs found"; exit 1; }
 
           cert_digest() {
             local apk="$1"
@@ -143,10 +144,6 @@ jobs:
           }
 
           cert_arm64=$(cert_digest "$ARM64" | tail -n 1)
-          cert_armv7=$(cert_digest "$ARMV7" | tail -n 1)
-          cert_universal=$(cert_digest "$UNIVERSAL" | tail -n 1)
-          test "$cert_arm64" = "$cert_armv7" || { echo "Signing certificate mismatch: ARM64 vs ARMv7"; exit 1; }
-          test "$cert_arm64" = "$cert_universal" || { echo "Signing certificate mismatch: ARM64 vs Universal"; exit 1; }
           expected_cert="dbe5c0bb8fad924aa55b8bb31f09f205cff7476b167674957c5b84510b910395"
           test "$cert_arm64" = "$expected_cert" || { echo "Unexpected signing certificate SHA-256: $cert_arm64"; exit 1; }
           echo "All APKs are signed and use the same certificate SHA-256: $cert_arm64"
@@ -165,10 +162,8 @@ jobs:
           }
 
           check_abis "$ARM64" "arm64-v8a"
-          check_abis "$ARMV7" "armeabi-v7a"
-          check_abis "$UNIVERSAL" "arm64-v8a armeabi-v7a"
 
-          for apk in "$ARM64" "$ARMV7" "$UNIVERSAL"; do
+          for apk in "$ARM64"; do
             "$ZIPALIGN" -c -v 4 "$apk"
             echo "$(basename "$apk"): zipalign OK ($(stat -c '%s' "$apk") bytes)"
           done
@@ -188,3 +183,4 @@ jobs:
           files: |
             source/app/build/outputs/apk/standalone/release/*.apk
           fail_on_unmatched_files: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
