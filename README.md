@@ -6,6 +6,8 @@
 
 A lightweight Android VPN client for OpenVPN, WireGuard, AmneziaWG and IKEv2.
 
+Follow updates on our [Telegram channel](https://t.me/shuttlegate).
+
 ## Features
 
 - **OpenVPN** — import `.ovpn` files individually or from ZIP archives; save authentication credentials
