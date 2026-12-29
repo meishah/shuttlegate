@@ -122,7 +122,7 @@ jobs:
           test -x "$ZIPALIGN"
           test -d "$APK_DIR"
 
-          for apk in "$APK_DIR"/*-universal.apk; do [ -e "$apk" ] && mv "$apk" "${apk%-universal.apk}-arm64.apk"; done
+          for apk in "$APK_DIR"/*.apk; do case "$apk" in *-arm64.apk) ;; *) mv "$apk" "${apk%.apk}-arm64.apk";; esac; done
           ARM64=$(find "$APK_DIR" -maxdepth 1 -type f -name '*-arm64.apk' | sort | head -n 1)
           test -n "$ARM64" && test -s "$ARM64" || { echo "Missing arm64 APK"; exit 1; }
 
