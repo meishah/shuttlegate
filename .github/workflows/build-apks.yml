@@ -218,6 +218,6 @@ jobs:
           files: |
             source/app/build/outputs/apk/standalone/release/*.apk
           fail_on_unmatched_files: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
           draft: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
           make_latest: ${{ !contains(github.ref_name, '-') }}
