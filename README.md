@@ -11,7 +11,7 @@ Follow updates on our [Telegram channel](https://t.me/shuttlegate).
 - **Aether** — MASQUE, WireGuard, Gool, Gool Classic and MASQUE×2 modes
 - **sing-box** — VLESS (including REALITY), VMess, Trojan, Shadowsocks, Hysteria2, TUIC, AnyTLS, ShadowTLS, SOCKS and HTTP
 - **WireGuard & AmneziaWG** — full Amnezia settings, including Mimic QUIC/DNS/SIP and junk packets
-- OpenVPN — import .ovpn files and zip
+- **OpenVPN** — import `.ovpn` files and zip
 - **IKEv2** — Android 11 and newer
 
 ShuttleGate is a client, not a VPN provider. Apart from Aether, it connects using configs you add yourself.
@@ -36,6 +36,8 @@ ShuttleGate is a client, not a VPN provider. Apart from Aether, it connects usin
 ## Download
 
 Get ShuttleGate from [Releases](https://github.com/meishah/shuttlegate/releases).
+
+ShuttleGate 3.0.0 and later are available as universal, **arm64-v8a** and **armeabi-v7a** APKs. Most modern phones should use the `-arm64.apk` file; older 32-bit ARM phones use `-armv7.apk`, and the universal APK works on both.
 
 Pre-release (beta) builds are marked as pre-releases; the latest stable release stays the recommended download.
 

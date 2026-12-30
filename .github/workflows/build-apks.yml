@@ -122,23 +122,15 @@ jobs:
           test -x "$ZIPALIGN"
           test -d "$APK_DIR"
 
+          # 3.0.0+: universal + arm64-v8a + armeabi-v7a splits.
           ARM64=$(find "$APK_DIR" -maxdepth 1 -type f -name '*-arm64.apk' | sort | head -n 1)
-          if [ -z "$ARM64" ]; then
-            # ABI splits are off and only arm64-v8a is bundled, so the
-            # single APK has no ABI suffix (this failed beta.1's first
-            # runs with "Missing arm64 APK"). Rename it to *-arm64.apk;
-            # the ABI and signer checks below still verify it really
-            # is arm64-v8a signed with the expected certificate.
-            SINGLE=$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' | sort | head -n 1)
-            test -n "$SINGLE" && test -s "$SINGLE" || { echo "Missing arm64 APK"; exit 1; }
-            ARM64="${SINGLE%.apk}-arm64.apk"
-            mv "$SINGLE" "$ARM64"
-            echo "Renamed single APK to $(basename "$ARM64")"
-          fi
-          test -s "$ARM64" || { echo "Missing arm64 APK"; exit 1; }
-
+          ARMV7=$(find "$APK_DIR" -maxdepth 1 -type f -name '*-armv7.apk' | sort | head -n 1)
+          UNIVERSAL=$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' ! -name '*-arm64.apk' ! -name '*-armv7.apk' | sort | head -n 1)
+          for f in "$ARM64" "$ARMV7" "$UNIVERSAL"; do
+            test -n "$f" && test -s "$f" || { echo "Missing one of universal/arm64/armv7 APKs"; ls -la "$APK_DIR"; exit 1; }
+          done
           apk_count=$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' | wc -l)
-          test "$apk_count" -ge 1 || { echo "No APKs found"; exit 1; }
+          test "$apk_count" -eq 3 || { echo "Expected exactly 3 APKs, found $apk_count"; exit 1; }
 
           cert_digest() {
             local apk="$1"
@@ -155,50 +147,64 @@ jobs:
             printf '%s\n' "$digests"
           }
 
-          cert_arm64=$(cert_digest "$ARM64" | tail -n 1)
           expected_cert="dbe5c0bb8fad924aa55b8bb31f09f205cff7476b167674957c5b84510b910395"
-          test "$cert_arm64" = "$expected_cert" || { echo "Unexpected signing certificate SHA-256: $cert_arm64"; exit 1; }
-          echo "All APKs are signed and use the same certificate SHA-256: $cert_arm64"
+          for apk in "$UNIVERSAL" "$ARM64" "$ARMV7"; do
+            cert=$(cert_digest "$apk" | tail -n 1)
+            test "$cert" = "$expected_cert" || { echo "Unexpected signing certificate SHA-256 in $apk: $cert"; exit 1; }
+          done
+          echo "All 3 APKs signed with certificate SHA-256: $expected_cert"
 
           check_abis() {
             local apk="$1"
             local expected="$2"
             local actual
             actual=$(unzip -Z1 "$apk" | awk -F/ '$1 == "lib" && NF >= 3 && $3 ~ /\.so$/ {print $2}' | sort -u | paste -sd ' ' -)
-            test -n "$actual" || { echo "No native ABI libraries found in $apk"; return 1; }
             test "$actual" = "$expected" || {
               echo "ABI mismatch in $apk: expected [$expected], found [$actual]"
               return 1
             }
             echo "$(basename "$apk"): ABI [$actual] OK"
+            # Both cores must exist for every ABI in the APK.
+            for abi in $expected; do
+              for core in libaether.so libsgbox.so; do
+                unzip -Z1 "$apk" | grep -qx "lib/$abi/$core" || {
+                  echo "Missing lib/$abi/$core in $apk"; return 1;
+                }
+              done
+            done
           }
 
           check_abis "$ARM64" "arm64-v8a"
+          check_abis "$ARMV7" "armeabi-v7a"
+          check_abis "$UNIVERSAL" "arm64-v8a armeabi-v7a"
 
-          # Version in the APK must match the tag derivation above
+          # Version in every APK must match the tag derivation
           # (v3.0.0 -> versionName 3.0.0, versionCode 2300000).
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
           test -x "$AAPT"
-          badging=$("$AAPT" dump badging "$ARM64" | head -n 1)
-          echo "$badging"
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            tag="${GITHUB_REF_NAME#v}"
-            echo "$badging" | grep -q "versionName='$tag'" || { echo "versionName does not match tag $tag"; exit 1; }
-          fi
+          for apk in "$UNIVERSAL" "$ARM64" "$ARMV7"; do
+            badging=$("$AAPT" dump badging "$apk" | head -n 1)
+            echo "$(basename "$apk"): $badging"
+            if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+              tag="${GITHUB_REF_NAME#v}"
+              echo "$badging" | grep -q "versionName='$tag'" || { echo "versionName does not match tag $tag in $apk"; exit 1; }
+            fi
+          done
 
-          # Aether core must be statically linked against C++: a
-          # NEEDED libc++_shared.so (not shipped) stops the core
-          # from starting at all (beta.4 regression, 2026-12-30).
+          # Aether core must be statically linked against C++ on
+          # BOTH ABIs: a NEEDED libc++_shared.so (not shipped) stops
+          # the core from starting at all (beta.4 regression).
           tmp_core=$(mktemp -d)
-          unzip -q -o "$ARM64" "lib/arm64-v8a/libaether.so" -d "$tmp_core"
-          needed=$(readelf -d "$tmp_core/lib/arm64-v8a/libaether.so" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort | paste -sd ' ' -)
-          echo "libaether.so NEEDED: $needed"
-          test "$needed" = "libc.so libdl.so libm.so" || { echo "Unexpected libaether.so NEEDED: $needed"; exit 1; }
-          if unzip -Z1 "$ARM64" | grep -q "libc++_shared.so"; then
-            echo "libc++_shared.so must not be shipped"; exit 1
-          fi
-
-          for apk in "$ARM64"; do
+          unzip -q -o "$UNIVERSAL" "lib/arm64-v8a/libaether.so" "lib/armeabi-v7a/libaether.so" -d "$tmp_core"
+          for abi in arm64-v8a armeabi-v7a; do
+            needed=$(readelf -d "$tmp_core/lib/$abi/libaether.so" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort | paste -sd ' ' -)
+            echo "$abi libaether.so NEEDED: $needed"
+            test "$needed" = "libc.so libdl.so libm.so" || { echo "Unexpected $abi libaether.so NEEDED: $needed"; exit 1; }
+          done
+          for apk in "$UNIVERSAL" "$ARM64" "$ARMV7"; do
+            if unzip -Z1 "$apk" | grep -q "libc++_shared.so"; then
+              echo "libc++_shared.so must not be shipped in $apk"; exit 1
+            fi
             "$ZIPALIGN" -c -v 4 "$apk"
             echo "$(basename "$apk"): zipalign OK ($(stat -c '%s' "$apk") bytes)"
           done
