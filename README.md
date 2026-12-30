@@ -1,66 +1,66 @@
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/meishah/shuttlegate/main/a-shuttlegate-icon.png"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/meishah/shuttlegate/main/shuttlegate-wordmark-dark.png"><img src="https://raw.githubusercontent.com/meishah/shuttlegate/main/shuttlegate-wordmark-dark.png" alt="ShuttleGate" width="160"></picture>
-</p>
+![ShuttleGate](shuttlegate-github-banner.png)
 
 # ShuttleGate
 
-A lightweight Android VPN client for OpenVPN, WireGuard, AmneziaWG and IKEv2.
+A lightweight, open-source Android VPN client — bring your own configs, or connect with Aether.
 
 Follow updates on our [Telegram channel](https://t.me/shuttlegate).
 
+## Protocols
+
+- **Aether** — MASQUE, WireGuard, Gool, Gool Classic and MASQUE×2 modes
+- **sing-box** — VLESS (including REALITY), VMess, Trojan, Shadowsocks, Hysteria2, TUIC, AnyTLS, ShadowTLS, SOCKS and HTTP
+- **WireGuard & AmneziaWG** — full Amnezia settings, including Mimic QUIC/DNS/SIP and junk packets
+- **OpenVPN** — import `.ovpn` files, with saved username and password
+- **IKEv2** — Android 11 and newer
+
+ShuttleGate is a client, not a VPN provider. Apart from Aether, it connects using configs you add yourself.
+
 ## Features
 
-- **OpenVPN** — import `.ovpn` files individually or from ZIP archives; save authentication credentials
-- **WireGuard & AmneziaWG** — configure Amnezia-specific parameters, including QUIC/DNS/SIP mimic options and junk packets
-- **IKEv2** — connect using your provider's server details, with server identity and CA certificate support (Android 11+)
-- **Kill switch** and automatic tunnel behavior
-- **Tunnel groups** — organize configurations with custom group names and ordering
-- **Ping & sorting** — test server latency and sort configurations by ping
-- **Per-app VPN** — select which apps use the VPN tunnel
-- **Android integrations** — Quick Settings tiles and a home-screen widget
-- **Backup & export** — export configurations as ZIP archives and edit configurations in the app
-- **Connection logs** for troubleshooting
-- **Appearance** — light, dark and system themes; English and Persian languages
-- **APK variants** — universal, arm64-v8a (64-bit ARM) and armeabi-v7a (32-bit ARM)
+- Import from file, ZIP, QR code, clipboard, link or subscription — or create a config from scratch
+- Config groups with custom names and ordering, pinning, search and reorder
+- Ping configs one by one, with live results sorted by latency
+- Update linked subscription groups, export and share configs and groups
+- Kill switch, auto-connect, auto-reconnect and start on boot
+- Per-app selection, custom DNS and split tunneling where the protocol supports it
+- Live speed, data usage, connection time, exit IP and country, with a connection graph
+- Quick Settings tile and home-screen widget
+- Backup and restore, connection log
+- Three designs — ShuttleGate, Orbit and Onyx — with light, dark and auto themes
+- English and Persian
+- Built for low battery use and a small app size, with no unnecessary permissions
+
+> Note: XHTTP configs are not supported. In a mixed subscription they are skipped, and the rest still import.
 
 ## Download
 
-Download APKs from [GitHub Releases](https://github.com/meishah/shuttlegate/releases). The project provides three ABI variants:
+Get ShuttleGate from [Releases](https://github.com/meishah/shuttlegate/releases) or [Orion Store](https://github.com/RookieEnough/Orion-Store).
 
-| Variant | Intended devices |
-|---|---|
-| `universal` | Android devices using the supported ARM architectures |
-| `arm64-v8a` | 64-bit ARM devices |
-| `armeabi-v7a` | 32-bit ARM devices |
+ShuttleGate 3.0.0 is available for **arm64-v8a** devices (most modern 64-bit ARM phones), because the Aether and sing-box cores are built for arm64. The APK file name ends in `-arm64.apk`.
 
-## Screenshots
-
-<p align="center">
-  <img src="Screenshots/127807_17_skfk.jpg" alt="ShuttleGate home screen" width="31%"/>
-  <img src="Screenshots/127810_18_py12.jpg" alt="ShuttleGate settings screen" width="31%"/>
-  <img src="Screenshots/127813_19_4cg6.jpg" alt="ShuttleGate about screen" width="31%"/>
-</p>
-<p align="center">
-  <sub>Home</sub>&nbsp;&nbsp;&nbsp;<sub>Settings</sub>&nbsp;&nbsp;&nbsp;<sub>About</sub>
-</p>
+Pre-release (beta) builds are marked as pre-releases; the latest stable release stays the recommended download.
 
 ## Usage
 
-1. Install the APK and import VPN configurations using **+ → Import** (a single file or ZIP archive).
-2. Use **Ping servers** to check latency, then tap a configuration to connect; tap it again to disconnect.
-3. Tap the **⋮** menu beside a configuration to pin, share, edit, rename, move it to a group, ping it, view its log, or delete it.
-4. Long-press a group chip to reorder, rename or delete the group.
+1. Install the APK.
+2. Tap **+** to add a config — import a file, ZIP, QR code, clipboard, link or subscription, create one from scratch, or add an Aether mode.
+3. Tap a config tile to connect. Tap **Ping** to measure latency first if you like.
+4. Use the **⋮** menu beside a config to edit, pin, ping, save, share, rename, move or delete it.
+5. Long-press a group to edit it, update its configs, export it or delete it.
 
 ## Build from source
 
 ```bash
-./gradlew :app:assembleStandaloneRelease
+./gradlew assembleStandaloneRelease
 ```
 
-Requires JDK 21 and Android SDK Platform 37 (extension level 2).
+Requires JDK 21 and the Android SDK.
 
-## Credits & licensing
+## Credits & license
 
-ShuttleGate includes and builds upon open-source projects, including [WG Tunnel](https://github.com/wgtunnel/wgtunnel). WG Tunnel is licensed under the Apache License 2.0.
+ShuttleGate builds on [WG Tunnel](https://github.com/wgtunnel/android), [ics-openvpn](https://github.com/schwabe/ics-openvpn), [sing-box](https://github.com/SagerNet/sing-box) and [Aether](https://github.com/CluvexStudio/Aether), together with other open-source libraries. Their copyright notices and licence terms remain applicable to those components, and full attributions are also shown in the app under Settings → About → Open source licences.
 
-The bundled WireGuard, AmneziaWG, and OpenVPN components retain their respective upstream licenses. See the repository's [LICENSE](LICENSE) file and the upstream Shuttle/WG Tunnel code for the full license texts and attributions.
+The combined application is distributed under the **GNU Affero General Public License v3.0** — see [LICENSE](LICENSE). Exact-version source, including core patches, accompanies each release.
+
+ShuttleGate is not affiliated with or endorsed by Cloudflare, the sing-box or Aether projects, or any VPN provider whose configs you import.
