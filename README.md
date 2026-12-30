@@ -37,7 +37,7 @@ ShuttleGate is a client, not a VPN provider. Apart from Aether, it connects usin
 
 Get ShuttleGate from [Releases](https://github.com/meishah/shuttlegate/releases).
 
-ShuttleGate 3.0.0 is available for **arm64-v8a** devices (most modern 64-bit ARM phones), because the Aether and sing-box cores are built for arm64. The APK file name ends in `-arm64.apk`.
+ShuttleGate 3.0.0 and later are available for **arm64-v8a** devices (most modern 64-bit ARM phones), because the Aether and sing-box cores are built for arm64. The APK file name ends in `-arm64.apk`.
 
 Pre-release (beta) builds are marked as pre-releases; the latest stable release stays the recommended download.
 
