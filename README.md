@@ -37,7 +37,7 @@ ShuttleGate is a client, not a VPN provider. Apart from Aether, it connects usin
 
 Get ShuttleGate from [Releases](https://github.com/meishah/shuttlegate/releases).
 
-ShuttleGate 3.0.0 and later are available as universal, **arm64-v8a** and **armeabi-v7a** APKs. Most modern phones should use the `-arm64.apk` file; older 32-bit ARM phones use `-armv7.apk`, and the universal APK works on both.
+ShuttleGate is available as universal, **arm64-v8a** and **armeabi-v7a** APKs. Most modern phones should use the `-arm64.apk` file; older 32-bit ARM phones use `-armv7.apk`, and the universal APK works on both.
 
 Pre-release (beta) builds are marked as pre-releases; the latest stable release stays the recommended download.
 
