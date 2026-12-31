@@ -131,6 +131,12 @@ jobs:
           done
           apk_count=$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' | wc -l)
           test "$apk_count" -eq 3 || { echo "Expected exactly 3 APKs, found $apk_count"; exit 1; }
+          for apk in "$UNIVERSAL" "$ARM64" "$ARMV7"; do
+            case "$(basename "$apk")" in
+              shuttlegate-v*.apk) ;;
+              *) echo "Unexpected APK name: $(basename "$apk") (expected shuttlegate-v<version>[...].apk)"; exit 1 ;;
+            esac
+          done
 
           cert_digest() {
             local apk="$1"
@@ -212,7 +218,7 @@ jobs:
       - name: Upload verified APKs as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shuttle-apks-release
+          name: shuttlegate-apks-release
           path: source/app/build/outputs/apk/standalone/release/*.apk
           if-no-files-found: error
           retention-days: 30

@@ -91,7 +91,7 @@ jobs:
       - name: Upload beta APK (not a GitHub Release)
         uses: actions/upload-artifact@v4
         with:
-          name: shuttle-1.1.0-beta1-arm64
+          name: shuttlegate-1.1.0-beta1-arm64
           path: ${{ env.BETA_APK }}
           if-no-files-found: error
           retention-days: 30
