@@ -1,4 +1,4 @@
-![ShuttleGate](shuttlegate-github-banner.png)
+![ShuttleGate](shuttlegate-github-banner-v301.png)
 
 # ShuttleGate
 
