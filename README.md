@@ -21,6 +21,7 @@ ShuttleGate is a client, not a VPN provider. Apart from Aether, it connects usin
 - Import from file, ZIP, QR code, clipboard, link or subscription — or create a config from scratch
 - Config groups with custom names and ordering, pinning, search and reorder
 - Ping configs one by one, with live results sorted by latency
+- Accurate sing-box ping — tests through the config itself, not just the server
 - Update linked subscription groups, export and share configs and groups
 - Kill switch, auto-connect, auto-reconnect and start on boot
 - Per-app selection, custom DNS and split tunneling where the protocol supports it
